@@ -2,7 +2,7 @@ export default function ResultSection({ itemList }) {
   const packedItems = itemList.filter((item) => item.packed);
   const percentage = (packedItems.length / itemList.length) * 100;
   return (
-    <footer>
+    <footer className="section result">
       <p>
         {packedItems.length === itemList.length
           ? "All items packed"

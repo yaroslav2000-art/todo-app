@@ -10,7 +10,7 @@ export default function InputSection({ onAdd }) {
   }
 
   return (
-    <div>
+    <div className="section input">
       <h3>What do you need for your trip?</h3>
       <select value={quantity} onChange={(e) => setQuantity(e.target.value)}>
         <option>1</option>

@@ -1,6 +1,6 @@
 //import { useState } from "react";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import HeaderSection from "./HeaderSection";
 import InputSection from "./InputSection";
 import ItemSection from "./ItemSection";
@@ -8,19 +8,33 @@ import ResultSection from "./ResultSection";
 import "./App.css";
 
 function FarAwayApp() {
-  const [itemList, setItemList] = useState([]);
+  const [itemList, setItemList] = useState(() => {
+    try {
+      const saved = localStorage.getItem("items");
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      console.error("Failed to parse items from local storage", error);
+    }
+  });
+
+  useEffect(
+    () => localStorage.setItem("items", JSON.stringify(itemList)),
+    [itemList],
+  );
 
   function handleAddItem(newTitle, quantity) {
-    setItemList((items) => [
-      ...items,
-      {
-        id: crypto.randomUUID(),
-        quantity: quantity,
-        title: newTitle,
-        packed: false,
-        createdDate: Date.now(),
-      },
-    ]);
+    if (newTitle.trim() !== "") {
+      setItemList((items) => [
+        ...items,
+        {
+          id: crypto.randomUUID(),
+          quantity: quantity,
+          title: newTitle,
+          packed: false,
+          createdDate: Date.now(),
+        },
+      ]);
+    }
   }
 
   function handlePackItem(id) {
@@ -61,15 +75,17 @@ function FarAwayApp() {
   // }
 
   return (
-    <div style={{ display: "grid", height: "100vh", alignItems: "center" }}>
+    <div className="App">
       <HeaderSection />
       <InputSection onAdd={handleAddItem} />
+
       <ItemSection
         itemList={itemList}
         onPack={handlePackItem}
         onDelete={handleDeleteItem}
         onClear={handleClearList}
       />
+
       <ResultSection itemList={itemList} />
     </div>
   );
